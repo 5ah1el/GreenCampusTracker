@@ -195,6 +195,7 @@ const AdminDashboard = () => {
                           <p>Category: {activity.category}</p>
                           <p>Quantity: {activity.quantity}</p>
                           <p>Date: {activity.date}</p>
+                          <p className="font-semibold text-green-600">🌱 Carbon Impact: {activity.carbonImpact || (activity.quantity * 2.5).toFixed(2)} kg CO₂ saved</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
@@ -499,6 +500,10 @@ const AdminDashboard = () => {
                     <div>
                       <span className="font-medium text-gray-700">Date Submitted:</span>
                       <p className="text-gray-600">{selectedActivity.date}</p>
+                    </div>
+                    <div>
+                      <span className="font-medium text-gray-700">Carbon Impact:</span>
+                      <p className="text-green-600 font-semibold">🌱 {selectedActivity.carbonImpact || (selectedActivity.quantity * 2.5).toFixed(2)} kg CO₂ saved</p>
                     </div>
                   </div>
                 </div>

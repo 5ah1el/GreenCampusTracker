@@ -14,6 +14,7 @@ const SubmitActivity = ({ user }) => {
     category: "",
     quantity: "",
   })
+  const [carbonImpact, setCarbonImpact] = useState(0)
   const [videoFile, setVideoFile] = useState(null)
   const [videoPreview, setVideoPreview] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -37,6 +38,10 @@ const SubmitActivity = ({ user }) => {
       ...prev,
       [name]: value,
     }))
+  }
+
+  const handleCarbonUpdate = (impact) => {
+    setCarbonImpact(impact)
   }
 
   const handleVideoChange = (e) => {
@@ -89,6 +94,7 @@ const SubmitActivity = ({ user }) => {
         description: formData.description,
         category: formData.category,
         quantity: formData.quantity || 1,
+        carbonImpact: formData.quantity ? formData.quantity * 2.5 : 2.5,
         submittedBy: user?.email || "user@example.com",
         videoFile: videoData,
         videoFileName: videoFile.name,
@@ -230,6 +236,24 @@ const SubmitActivity = ({ user }) => {
             />
           </div>
         </div>
+
+        {/* Carbon Calculator */}
+        {formData.category && formData.quantity && (
+          <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+            <h3 className="font-semibold text-green-800 mb-2">🌱 Carbon Impact Calculator</h3>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-green-600">
+                {(formData.quantity * 2.5).toFixed(2)} kg CO₂ saved
+              </div>
+              <p className="text-sm text-gray-600 mt-1">
+                Environmental impact of your activity
+              </p>
+              <div className="mt-2 text-xs text-green-700 bg-green-100 rounded p-2">
+                💡 This activity will help reduce approximately {(formData.quantity * 2.5).toFixed(2)} kg of CO₂ from the environment!
+              </div>
+            </div>
+          </div>
+        )}
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">Video Evidence *</label>

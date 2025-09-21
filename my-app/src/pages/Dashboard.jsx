@@ -3,9 +3,33 @@
 import { Link } from "react-router-dom"
 import { Plus, Calendar, Trophy, Leaf, Activity, Award, TreePine } from "lucide-react"
 import { useState, useEffect } from "react"
+import { useActivities } from "../context/ActivityContext"
 
 const Dashboard = ({ user }) => {
   const [upcomingEvents, setUpcomingEvents] = useState([])
+  const { getUserStats, getActivitiesByUser } = useActivities()
+  
+  // Get user stats from activities
+  const userStats = user?.email ? getUserStats(user.email) : {
+    totalActivities: 0,
+    approved: 0,
+    pending: 0,
+    rejected: 0,
+    points: 0,
+    totalCarbonSaved: 0
+  }
+  
+  // Get user's recent activities
+  const userActivities = user?.email ? getActivitiesByUser(user.email) : []
+  const recentActivities = userActivities
+    .filter(activity => activity.status === "approved")
+    .slice(0, 5)
+    .map(activity => ({
+      title: activity.title,
+      date: activity.date,
+      points: "+10 pts",
+      carbonImpact: activity.carbonImpact || 0
+    }))
 
   useEffect(() => {
     const loadAdminEvents = () => {
@@ -60,7 +84,7 @@ const Dashboard = ({ user }) => {
   const stats = [
     {
       title: "Green Points",
-      value: user?.points || 0,
+      value: userStats?.points || 0,
       change: "+12 this week",
       icon: Leaf,
       color: "bg-primary-500",
@@ -68,7 +92,7 @@ const Dashboard = ({ user }) => {
     },
     {
       title: "CO₂ Saved",
-      value: `${user?.co2Saved || 0.0} kg`,
+      value: `${userStats?.totalCarbonSaved || 0.0} kg`,
       change: "+2.3 kg this month",
       icon: TreePine,
       color: "bg-green-500",
@@ -76,8 +100,8 @@ const Dashboard = ({ user }) => {
     },
     {
       title: "Activities",
-      value: user?.activitiesCompleted || 0,
-      change: "3 pending",
+      value: userStats?.approved || 0,
+      change: `${userStats?.pending || 0} pending`,
       icon: Activity,
       color: "bg-blue-500",
       bgColor: "bg-blue-50",
@@ -92,7 +116,7 @@ const Dashboard = ({ user }) => {
     },
   ]
 
-  const recentActivities = []
+  // Remove the duplicate recentActivities declaration
 
   return (
     <div className="space-y-6">
@@ -221,7 +245,7 @@ const Dashboard = ({ user }) => {
                   <p className="text-sm text-gray-600">Equivalent to removing a car from the road for 2 days</p>
                 </div>
               </div>
-              <span className="text-lg font-bold text-green-600">0.0 kg</span>
+              <span className="text-lg font-bold text-green-600">{userStats?.totalCarbonSaved || 0.0} kg</span>
             </div>
 
             <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
@@ -231,10 +255,10 @@ const Dashboard = ({ user }) => {
                 </div>
                 <div>
                   <p className="font-medium text-gray-900">Trees Equivalent</p>
-                  <p className="text-sm text-gray-600">Your impact equals planting 0 trees</p>
+                  <p className="text-sm text-gray-600">Your impact equals planting {Math.round((userStats?.totalCarbonSaved || 0) / 22)} trees</p>
                 </div>
               </div>
-              <span className="text-lg font-bold text-blue-600">0</span>
+              <span className="text-lg font-bold text-blue-600">{Math.round((userStats?.totalCarbonSaved || 0) / 22)}</span>
             </div>
           </div>
 

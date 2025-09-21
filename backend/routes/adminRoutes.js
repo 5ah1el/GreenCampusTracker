@@ -1,5 +1,13 @@
 const express = require("express");
 const router = express.Router();
+const authMiddleware = require("../middleware/authMiddleware");
+const {
+  getPendingActivities,
+  getAllActivities,
+  reviewActivity,
+  getAdminStats,
+  getLeaderboard,
+} = require("../controllers/adminController");
 
 // Hardcoded admin credentials
 const ADMIN_USERNAME = "admin";
@@ -22,5 +30,20 @@ router.post("/login", (req, res) => {
     return res.status(401).json({ message: "Invalid admin credentials" });
   }
 });
+
+// Get pending activities for review
+router.get("/pending-activities", authMiddleware, getPendingActivities);
+
+// Get all activities with optional status filter
+router.get("/activities", authMiddleware, getAllActivities);
+
+// Review activity (approve/reject)
+router.put("/review-activity/:activityId", authMiddleware, reviewActivity);
+
+// Get admin dashboard stats
+router.get("/stats", authMiddleware, getAdminStats);
+
+// Get leaderboard
+router.get("/leaderboard", authMiddleware, getLeaderboard);
 
 module.exports = router;

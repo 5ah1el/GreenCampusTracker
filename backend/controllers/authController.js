@@ -32,13 +32,21 @@ exports.login = async (req, res) => {
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) return res.status(400).json({ message: "Invalid credentials" });
 
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET, {
       expiresIn: "1d",
     });
 
     res.json({
       token,
-      user: { id: user._id, name: user.name, email: user.email },
+      user: { 
+        id: user._id, 
+        name: user.name, 
+        email: user.email,
+        totalCarbonSaved: user.totalCarbonSaved,
+        totalActivities: user.totalActivities,
+        points: user.points,
+        role: user.role
+      },
     });
   } catch (error) {
     res.status(500).json({ message: "Server error" });

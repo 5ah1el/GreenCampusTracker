@@ -23,6 +23,7 @@ export const ActivityProvider = ({ children }) => {
       submittedBy: "ram3basade@gmail.com",
       category: "tree-planting",
       quantity: 4,
+      carbonImpact: 10.0,
       date: "9/19/2025",
       hasVideo: true,
       videoFile: null, // In real app, this would be base64 data
@@ -36,6 +37,7 @@ export const ActivityProvider = ({ children }) => {
     const newActivity = {
       id: Date.now(), // Simple ID generation
       ...activityData,
+      carbonImpact: activityData.carbonImpact || (activityData.quantity * 2.5),
       status: "pending",
       date: new Date().toLocaleDateString(),
       submittedAt: new Date().toISOString(),
@@ -46,7 +48,14 @@ export const ActivityProvider = ({ children }) => {
   }
 
   const updateActivityStatus = (activityId, status) => {
-    setActivities((prev) => prev.map((activity) => (activity.id === activityId ? { ...activity, status } : activity)))
+    setActivities((prev) => {
+      return prev.map((activity) => {
+        if (activity.id === activityId) {
+          return { ...activity, status, reviewedAt: new Date().toISOString() }
+        }
+        return activity
+      })
+    })
   }
 
   const getActivitiesByStatus = (status) => {
@@ -75,13 +84,17 @@ export const ActivityProvider = ({ children }) => {
     // Calculate points (10 points per approved activity)
     const points = approved.length * 10
 
+    // Calculate total CO2 saved from approved activities
+    const co2Saved = approved.reduce((total, activity) => total + (activity.carbonImpact || 0), 0)
+
     return {
       totalActivities: userActivities.length,
       approved: approved.length,
       pending: pending.length,
       rejected: rejected.length,
       points: points,
-      co2Saved: approved.length * 2.5, // 2.5kg CO2 saved per approved activity
+      co2Saved: Math.round(co2Saved * 100) / 100,
+      totalCarbonSaved: Math.round(co2Saved * 100) / 100,
     }
   }
 
