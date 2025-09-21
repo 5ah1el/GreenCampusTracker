@@ -2,7 +2,20 @@
 
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
-import { Clock, CheckCircle, Users, TrendingUp, Search, Eye, X, Plus, Calendar, MapPin } from "lucide-react"
+import {
+  Clock,
+  CheckCircle,
+  Users,
+  TrendingUp,
+  Search,
+  Eye,
+  X,
+  Plus,
+  Calendar,
+  MapPin,
+  Play,
+  Download,
+} from "lucide-react"
 import { useActivities } from "../context/ActivityContext"
 
 const AdminDashboard = () => {
@@ -12,6 +25,8 @@ const AdminDashboard = () => {
   const [adminUser, setAdminUser] = useState(null)
   const [events, setEvents] = useState([])
   const [showEventForm, setShowEventForm] = useState(false)
+  const [selectedActivity, setSelectedActivity] = useState(null)
+  const [showActivityModal, setShowActivityModal] = useState(false)
   const [eventForm, setEventForm] = useState({
     name: "",
     description: "",
@@ -78,6 +93,16 @@ const AdminDashboard = () => {
     } else if (action === "reject") {
       updateActivityStatus(activityId, "rejected")
     }
+  }
+
+  const viewActivityDetails = (activity) => {
+    setSelectedActivity(activity)
+    setShowActivityModal(true)
+  }
+
+  const closeActivityModal = () => {
+    setSelectedActivity(null)
+    setShowActivityModal(false)
   }
 
   const handleEventSubmit = (e) => {
@@ -173,19 +198,26 @@ const AdminDashboard = () => {
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        {activity.hasVideo && (
-                          <button className="flex items-center gap-1 px-3 py-1 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">
-                            <Eye className="h-4 w-4" />
-                            Photo
-                          </button>
-                        )}
+                        <button
+                          onClick={() => viewActivityDetails(activity)}
+                          className="flex items-center gap-1 px-3 py-1 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
+                        >
+                          <Eye className="h-4 w-4" />
+                          View Details
+                        </button>
                         {activity.status === "pending" && (
                           <>
                             <button
                               onClick={() => handleReview(activity.id, "approve")}
                               className="px-3 py-1 text-sm text-white bg-green-600 rounded-lg hover:bg-green-700"
                             >
-                              Review
+                              Approve
+                            </button>
+                            <button
+                              onClick={() => handleReview(activity.id, "reject")}
+                              className="px-3 py-1 text-sm text-white bg-red-600 rounded-lg hover:bg-red-700"
+                            >
+                              Reject
                             </button>
                           </>
                         )}
@@ -421,6 +453,149 @@ const AdminDashboard = () => {
           {renderTabContent()}
         </div>
       </div>
+
+      {/* Activity Detail Modal */}
+      {showActivityModal && selectedActivity && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex justify-between items-start mb-6">
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900 mb-2">Activity Details</h2>
+                  <span
+                    className={`px-3 py-1 text-sm font-medium rounded-full ${
+                      selectedActivity.status === "pending"
+                        ? "bg-yellow-100 text-yellow-800"
+                        : selectedActivity.status === "approved"
+                          ? "bg-green-100 text-green-800"
+                          : "bg-red-100 text-red-800"
+                    }`}
+                  >
+                    {selectedActivity.status}
+                  </span>
+                </div>
+                <button onClick={closeActivityModal} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                  <X className="h-5 w-5 text-gray-500" />
+                </button>
+              </div>
+
+              <div className="space-y-6">
+                {/* Activity Information */}
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-3">{selectedActivity.title}</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <span className="font-medium text-gray-700">Submitted by:</span>
+                      <p className="text-gray-600">{selectedActivity.submittedBy}</p>
+                    </div>
+                    <div>
+                      <span className="font-medium text-gray-700">Category:</span>
+                      <p className="text-gray-600 capitalize">{selectedActivity.category.replace("-", " ")}</p>
+                    </div>
+                    <div>
+                      <span className="font-medium text-gray-700">Quantity:</span>
+                      <p className="text-gray-600">{selectedActivity.quantity}</p>
+                    </div>
+                    <div>
+                      <span className="font-medium text-gray-700">Date Submitted:</span>
+                      <p className="text-gray-600">{selectedActivity.date}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Description */}
+                <div>
+                  <h4 className="font-medium text-gray-700 mb-2">Description:</h4>
+                  <p className="text-gray-600 bg-gray-50 p-3 rounded-lg">{selectedActivity.description}</p>
+                </div>
+
+                {/* Video Player Section */}
+                {selectedActivity.hasVideo && selectedActivity.videoFile && (
+                  <div>
+                    <h4 className="font-medium text-gray-700 mb-2">Video Evidence:</h4>
+                    <div className="bg-gray-50 p-4 rounded-lg">
+                      <div className="flex items-center gap-3 mb-4">
+                        <Play className="h-5 w-5 text-emerald-600" />
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-gray-900">
+                            {selectedActivity.videoFileName || "Video Evidence"}
+                          </p>
+                          <p className="text-sm text-gray-500">{selectedActivity.videoFileType || "video/mp4"}</p>
+                        </div>
+                        <button
+                          onClick={() => {
+                            // Create download link for video
+                            const link = document.createElement("a")
+                            link.href = selectedActivity.videoFile
+                            link.download = selectedActivity.videoFileName || "video_evidence.mp4"
+                            link.click()
+                          }}
+                          className="flex items-center gap-2 px-3 py-2 bg-gray-600 text-white text-sm rounded-lg hover:bg-gray-700 transition-colors"
+                        >
+                          <Download className="h-4 w-4" />
+                          Download
+                        </button>
+                      </div>
+
+                      {/* Video Player */}
+                      <div className="mt-3">
+                        <video
+                          src={selectedActivity.videoFile}
+                          controls
+                          className="w-full max-h-96 rounded-lg bg-black"
+                          preload="metadata"
+                        >
+                          Your browser does not support the video tag.
+                        </video>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Show message if no video */}
+                {selectedActivity.hasVideo && !selectedActivity.videoFile && (
+                  <div>
+                    <h4 className="font-medium text-gray-700 mb-2">Video Evidence:</h4>
+                    <div className="bg-gray-50 p-4 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <Play className="h-5 w-5 text-gray-400" />
+                        <div className="flex-1">
+                          <p className="font-medium text-gray-900">{selectedActivity.videoFileName || "Video file"}</p>
+                          <p className="text-sm text-gray-500">Video data not available in preview</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Action Buttons */}
+                {selectedActivity.status === "pending" && (
+                  <div className="flex gap-3 pt-4 border-t border-gray-200">
+                    <button
+                      onClick={() => {
+                        handleReview(selectedActivity.id, "approve")
+                        closeActivityModal()
+                      }}
+                      className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                    >
+                      Approve Activity
+                    </button>
+                    <button
+                      onClick={() => {
+                        handleReview(selectedActivity.id, "reject")
+                        closeActivityModal()
+                      }}
+                      className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                    >
+                      Reject Activity
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

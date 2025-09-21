@@ -25,7 +25,9 @@ export const ActivityProvider = ({ children }) => {
       quantity: 4,
       date: "9/19/2025",
       hasVideo: true,
-      videoFile: null,
+      videoFile: null, // In real app, this would be base64 data
+      videoFileName: "tree_planting_evidence.mp4",
+      videoFileType: "video/mp4",
       submittedAt: new Date("2025-09-19").toISOString(),
     },
   ])
@@ -60,6 +62,29 @@ export const ActivityProvider = ({ children }) => {
     return activities.filter((activity) => activity.status === "approved").length
   }
 
+  const getActivitiesByUser = (userEmail) => {
+    return activities.filter((activity) => activity.submittedBy === userEmail)
+  }
+
+  const getUserStats = (userEmail) => {
+    const userActivities = getActivitiesByUser(userEmail)
+    const approved = userActivities.filter((activity) => activity.status === "approved")
+    const pending = userActivities.filter((activity) => activity.status === "pending")
+    const rejected = userActivities.filter((activity) => activity.status === "rejected")
+
+    // Calculate points (10 points per approved activity)
+    const points = approved.length * 10
+
+    return {
+      totalActivities: userActivities.length,
+      approved: approved.length,
+      pending: pending.length,
+      rejected: rejected.length,
+      points: points,
+      co2Saved: approved.length * 2.5, // 2.5kg CO2 saved per approved activity
+    }
+  }
+
   const value = {
     activities,
     addActivity,
@@ -67,6 +92,8 @@ export const ActivityProvider = ({ children }) => {
     getActivitiesByStatus,
     getPendingCount,
     getApprovedCount,
+    getActivitiesByUser,
+    getUserStats,
   }
 
   return <ActivityContext.Provider value={value}>{children}</ActivityContext.Provider>
